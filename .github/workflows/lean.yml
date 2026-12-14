@@ -1,0 +1,19 @@
+name: Lean and cylinder checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+      - name: Verify declarations and compare the axiom output
+        run: |
+          lake env lean -DwarningAsError=true GaussCaps.lean > actual.txt
+          diff -u verification.txt actual.txt
+      - name: Enumerate rational cylinder lengths
+        run: python3 check.py
