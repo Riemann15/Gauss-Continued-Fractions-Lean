@@ -1,0 +1,7 @@
+'GaussCaps.mass_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.beta_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.beta_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.fixed_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.mass_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaussCaps.refined' depends on axioms: [propext, Classical.choice, Quot.sound]

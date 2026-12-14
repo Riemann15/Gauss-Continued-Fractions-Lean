@@ -1,0 +1,7 @@
+.lake/
+*.olean
+*.ilean
+*.aux
+*.out
+*.log
+actual.txt

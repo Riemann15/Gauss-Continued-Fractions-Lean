@@ -1,0 +1,6 @@
+name = "gauss_caps"
+version = "0.1.0"
+defaultTargets = ["GaussCaps"]
+
+[[lean_lib]]
+name = "GaussCaps"
