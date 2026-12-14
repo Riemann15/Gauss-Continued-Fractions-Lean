@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{ink}{HTML}{173B51}
+\definecolor{teal}{HTML}{00665D}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+pdftitle={Two-sided bounds for continued fractions with varying digit restrictions},
+pdfauthor={Rafik Zeraoulia}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\smallskip}
+\newcommand{\B}{\beta}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}Two-sided bounds for continued fractions\\[4pt]
+with varying digit restrictions}\\[9pt]
+{\large Rafik Zeraoulia}\\[4pt]
+{\small 14 December 2026}
+\end{center}
+\textbf{Abstract.}
+For a finite sequence of positive integers we bound the Lebesgue measure of
+the set on which each regular continued-fraction digit is at most its
+prescribed limit. Each factor after the first uses two adjacent limits.
+The upper factors strictly improve the elementary estimate obtained by
+maximizing each single-step probability separately. The first pair can be
+evaluated exactly. A Lean 4 proof checks the finite rational inequalities
+and the transfer recursion. We give a relative entropy consequence and
+explain the limitation for individual orbits.
+
+\sect{1. Statement and example}
+Write $x=[0;d_1,d_2,\ldots]$ for an irrational in $(0,1)$ and let
+$M(k_1,\ldots,k_n)$ be the Lebesgue measure of $d_i\le k_i$ for all
+$1\le i\le n$. For $0\le r\le1$ and positive integers $d,j,k$ put
+\[
+ p_d(r)=\frac{1+r}{(d+r)(d+1+r)},\qquad
+ S_j(r)=\sum_{d=1}^j p_d(r)=\frac{j}{j+1+r},
+ \qquad u_d(r)=\frac1{d+r}.
+\]
+The quantity that couples two successive restrictions is
+\[
+ \B_{j,k}(r)=\frac{1}{S_j(r)}
+     \sum_{d=1}^j p_d(r)S_k(u_d(r)).
+\]
+It is the probability of passing the second restriction conditional on
+passing the first, given initial state $r$.
+\begin{theorem}\label{main}
+For $n\ge1$ one has
+\[
+ S_{k_1}(0)\prod_{i=1}^{n-1}\B_{k_i,k_{i+1}}(0)
+ \ \le\ M(k_1,\ldots,k_n)\ \le\
+ S_{k_1}(0)\prod_{i=1}^{n-1}\B_{k_i,k_{i+1}}(1).
+\]
+Each upper factor satisfies $\B_{j,k}(1)<S_k(0)$. For $n\ge2$ the
+first upper factor $\B_{k_1,k_2}(1)$ can be replaced by
+$\B_{k_1,k_2}(0)$, with equality in both bounds for $n=2$.
+\end{theorem}
+For example, $\B_{2,2}(0)=29/56$ and $\B_{2,2}(1)=61/105$.
+With ten limits equal to two, the elementary upper bound is
+$(2/3)^{10}\approx0.017342$. The refined upper bound is
+$(2/3)(29/56)(61/105)^8\approx0.004480$. Direct summation over the
+$1024$ cylinders gives approximately $0.003462$.
+\newpage
+\sect{2. Conditioning on a digit and comparing states}
+The classical conditional distribution underlying the Gauss map is
+usually called the Brod\'en--Borel--L\'evy formula. For background on the
+metrical theory see \cite{IK}. We derive the needed identity to fix the
+normalization. After a prefix of length $m$ with convergents $p_i/q_i$,
+write $y=G^m(x)$ where $G(x)=1/x-\lfloor 1/x\rfloor$. Then
+\[
+ x=\frac{p_m+p_{m-1}y}{q_m+q_{m-1}y},\qquad
+ \left|\frac{dx}{dy}\right|=\frac{1}{(q_m+q_{m-1}y)^2}.
+\]
+The determinant has absolute value one by the convergent recurrence.
+Dividing by the integral on $(0,1)$ gives the conditional density
+$(1+r)/(1+ry)^2$ with $r=q_{m-1}/q_m$. The empty prefix has state zero.
+Integration on $(1/(d+1),1/d)$ gives $p_d(r)$ from Section 1, where
+the subscript on the function distinguishes it from a convergent numerator.
+The new denominator ratio is $u_d(r)$.
+
+\begin{lemma}\label{mono}
+If $f$ is nonincreasing on $[0,1]$, then
+\[
+ A_j f(r)=\frac1{S_j(r)}\sum_{d=1}^j p_d(r)f(u_d(r))
+\]
+is nondecreasing in $r$. In particular, $\B_{j,k}$ is nondecreasing.
+\end{lemma}
+\begin{proof}
+The conditional probability of digit $j$ given that the digit is at
+most $j$ is
+\[
+ w_j(r)=\frac{1+r}{j(j+r)}.
+\]
+For $r\le s$, the sign of $w_j(s)-w_j(r)$ is the sign of
+$(j-1)(s-r)$, with equality if this product vanishes. For $j=1$ the
+average is just $f(u_1(r))$, nondecreasing in $r$. For $j>1$ write
+\[
+ A_j f(r)=(1-w_j(r)) A_{j-1}f(r)+w_j(r)f(u_j(r)).
+\]
+At fixed $r$ the values $f(u_d(r))$ increase weakly with $d$.
+Thus the last value is at least the preceding average. First move both
+values in the mixture from $r$ to $s$ keeping the weight fixed. The
+induction hypothesis shows that this cannot decrease the mixture.
+Then raise the weight on the larger value from $w_j(r)$ to $w_j(s)$.
+This proves the assertion. Apply it with $f=S_k$.
+\end{proof}
+
+The two endpoint values are attained for the abstract state interval.
+They are therefore the best constants for this single conditional comparison
+over all $r\in[0,1]$. No optimality of the product over several positions
+is claimed. Every $u_d(1)>0$, so strict decrease of $S_k$ gives
+$\B_{j,k}(1)<S_k(0)$.
+\newpage
+\sect{3. Iteration and relative entropy}
+\begin{proof}[Proof of Theorem \ref{main}]
+Let $M_r(L)$ denote the probability of satisfying a list $L$ of
+restrictions from state $r$. For the empty list the probability is one.
+For a first restriction $j$ and remaining list $L$ the transfer rule is
+\[
+ M_r(j,L)=S_j(r) A_j\big(t\mapsto M_t(L)\big)(r).
+\]
+For a list of length one $M_r(j)=S_j(r)$. We prove both product bounds
+from the theorem for arbitrary $r$ with leading factor $S_{k_1}(r)$.
+For a list starting with $j,k$ the induction hypothesis bounds the
+remaining probability $M_t(k,\ldots)$ between $S_k(t)L_0$ and
+$S_k(t)L_1$, where $L_e$ is the product of adjacent factors starting
+with the pair at positions two and three, evaluated at $e$. An empty
+product is one. Positivity of the average now gives
+\[
+ S_j(r)\B_{j,k}(r)L_0
+ \le M_r(j,k,\ldots)\le
+ S_j(r)\B_{j,k}(r)L_1.
+\]
+Lemma \ref{mono} bounds the middle factor on each side by its
+corresponding endpoint. This proves the induction. At $r=0$ keeping
+the first factor exact gives the refinement.
+\end{proof}
+
+\textbf{Entropy consequence.}
+Let $P_n$ give each length-$n$ word its Lebesgue cylinder length.
+Suppose $Q$ is any probability law supported on the allowed words $E$.
+Writing $U$ for the refined upper bound, one obtains
+\[
+ \KL(Q\Vert P_n)
+ =\KL(Q\Vert P_n(\,\cdot\mid E))-\log P_n(E)
+ \ge -\log U.
+\]
+Indeed the equality follows by expanding the logarithm on the support
+of $Q$, and nonnegativity follows from $-\log t\ge1-t$. For a constant
+limit $k$ and $n\ge2$ this gives
+\[
+ \KL(Q\Vert P_n)\ \ge\
+ -\log\big(S_k(0)\B_{k,k}(0)\big)-(n-2)\log\B_{k,k}(1).
+\]
+The coefficient of $n$ exceeds $\log(1+1/k)$.
+
+\textbf{An individual orbit.}
+A subsequence of empirical block laws with relative entropy $o(n)$ would
+exclude every fixed bound on the digits. The condition demands substantial
+sampling. Since $q_n\ge F_{n+1}$ with $F_1=F_2=1$, every cylinder has
+length at most $F_{n+1}^{-2}$. For $N$ sampled words the entropy is
+at most $\log N$, hence $\KL\ge2\log F_{n+1}-\log N$. Polynomially
+many samples cannot establish the criterion. We obtain no such
+sublinear estimate for $1/\pi$.
+\newpage
+\sect{4. Size of the improvement and verification}
+For a common limit $k$ tending to infinity, the two factors have the
+following first-order behavior.
+\[
+ \lim_{k\to\infty} k(1-\B_{k,k}(0))=\zeta(2),\qquad
+ \lim_{k\to\infty} k(1-\B_{k,k}(1))=2\zeta(2)-2 .
+\]
+Indeed $k(1-S_k(t))=k(1+t)/(k+1+t)$ converges uniformly to
+$1+t$ on $[0,1]$. The summands with $d>k$ have total probability
+$1-S_k(r)\to0$. The limit at any fixed $r$ is therefore
+\[
+ 1+(1+r)\sum_{d\ge1}\frac1{(d+r)^2(d+1+r)} .
+\]
+Using $1/(v^2(v+1))=1/v^2-1/v+1/(v+1)$ gives the two values.
+Thus the upper factor has a first-order deficit of about $1.290/k$,
+compared with $1/k$ for $S_k(0)$. These are asymptotics of the
+bounds. The exact escape rate is a separate question.
+
+\sect{Verification scope}
+Lean 4.36.0 with the standard library checks finite rational statements.
+The namespace is \texttt{GaussCaps}. An index $a$ encodes the positive
+integer $a+1$. The formal variable $r$ is rational, which covers all
+states produced from finite prefixes.
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Declaration & Mathematical content\\ \hline
+\texttt{mass\_cons} & Equivalence with the branch sum\\
+\texttt{beta\_mono} & Monotonicity of the conditional factor\\
+\texttt{beta\_strict} & Strict improvement over the one-step factor\\
+\texttt{sandwich} & Both bounds for arbitrary finite lists\\
+\texttt{fixed\_cap} & Bounds with a constant restriction\\
+\texttt{mass\_pair}, \texttt{refined} & Exact first pair and refined bounds\\ \hline
+\end{tabular}
+\end{center}
+The link with Lebesgue measure, the real-variable proof,
+entropy corollary and asymptotics are proved on paper. A separate
+arithmetical check sums $1/(q_n(q_n+q_{n-1}))$ over all allowed words for
+each of the $1364$ lists of lengths one through five with limits one
+through four. All checks passed.
+
+\textbf{AI assistance.} OpenAI's ChatGPT assisted with developing the
+bounds, drafting the exposition, writing the Lean proofs and running
+the computational checks.
+\begin{thebibliography}{9}
+\bibitem{IK} M. Iosifescu and C. Kraaikamp,
+\emph{Metrical Theory of Continued Fractions}, Mathematics and Its
+Applications 547, Kluwer, 2002.
+\href{https://doi.org/10.1007/978-94-015-9940-5}{doi:10.1007/978-94-015-9940-5}.
+\end{thebibliography}
+\end{document}
